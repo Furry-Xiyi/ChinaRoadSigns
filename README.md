@@ -4,10 +4,10 @@
 
 ## 下载与导入
 
-在 [Releases](../../releases/tag/v2026.1219.0) 下载 `ChinaRoadSigns-2026.1219.0.mcaddon` 后，用 Minecraft 基岩版打开，导入资源包和行为包。请以存档内的说明书为准。发布附件是基岩版 Add-on，不包含场景地图、测试世界或整合包。
+在 [Releases](../../releases/tag/v2026.1219.46) 下载 `ChinaRoadSigns-2026.1219.46-manual-refresh.mcaddon` 后，用 Minecraft 基岩版打开，导入资源包和行为包。请以存档内的说明书为准。发布附件是基岩版 Add-on，不包含场景地图、测试世界或整合包。
 
-- 版本：`2026.1219.0`
-- SHA-256：`24e90a0629cf6dbfd7638339362df353b400400e97ddf01128bdde686d9057f4`
+- 版本：`2026.1219.46`
+- SHA-256：`1cb67ba42be1c8c45357b85963e5d953fe4360df1bd7d0c49ba81ec6b7ae30f1`
 
 ## 许可
 
