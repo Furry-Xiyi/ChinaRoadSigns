@@ -1,0 +1,9 @@
+{
+  "format_version": "1.21.120",
+  "minecraft:local_light_settings": {
+    "xysign:lane": {
+      "light_color": "#F9F9F9",
+      "light_type": "point_light"
+    }
+  }
+}
