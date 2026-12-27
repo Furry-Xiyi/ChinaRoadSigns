@@ -3,21 +3,28 @@ import {FOLD_MASKS,SPAN_LIMIT} from '../slope-kit/terrain.js';
 import {WALK_STYLES} from './walk-styles.js';
 export const POSE='xychannel:walk_pose',LAYERS='xychannel:walk_layers';
 export const WALK_PROFILE=Object.freeze({rise:4,span:3,foldRise:1});
-export const shapes=(layer,profile={rise:11,span:SPAN_LIMIT,foldRise:11})=>{
- const poses=[{}];
- for(let d=1;d<=4;d++)for(let rise=1;rise<=Math.min(12-layer,profile.rise);rise++)poses.push({dir:d,rise});
- for(let span=2;span<=profile.span;span++)for(let segment=0;segment<span;segment++)
-  for(let dir=1;dir<=4;dir++)poses.push({dir,rise:1,span,segment});
- for(const mask of FOLD_MASKS)for(let rise=1;rise<=Math.min(12-layer,profile.foldRise);rise++)poses.push({mask,rise});
- return poses;
-};
+// Grade codes: flat, four ramp directions, spans 2/3, then folded edges.
+// Codes are independent of the layer because all eight layers allow four eighths of rise.
+const maskCode=[-1,-1,-1,0,-1,1,2,3,-1,4,5,6,7,8,9,10];
+const valid=(n,min,max)=>Number.isInteger(n)&&n>=min&&n<=max;
 export function gradeKey({dir=0,rise=0,mask=0,span=0,segment=0}){
+ if(!mask&&valid(dir,1,4)){
+  if(!span&&!segment&&valid(rise,1,4))return (dir-1)*4+rise;
+  if(rise===1&&valid(span,2,3)&&valid(segment,0,span-1))return (span===2?16:24)+segment*4+dir;
+ }
+ if(!dir&&!span&&!segment&&rise===1&&valid(mask,3,15)&&maskCode[mask]>=0)return 37+maskCode[mask];
+ if(!dir&&!rise&&!mask&&!span&&!segment)return 0;
  return [dir,rise,mask,span,segment].join('/');
+}
+export function gradeAt(n){
+ if(!valid(n,0,47))return;
+ if(!n)return {};
+ if(n<=16)return {dir:1+((n-1)>>2),rise:1+((n-1)&3)};
+ if(n<=36){const span=n<=24?2:3;return {dir:1+((n-1)&3),rise:1,span,segment:(n-(span===2?17:25))>>2};}
+ return {mask:FOLD_MASKS[n-37],rise:1};
 }
 const seamGroup=(r)=>r.facing?[0,1]:[0];
 export const FAMILIES=WALK_STYLES.flatMap(row=>seamGroup(row).map(axis=>({id:row.id,axis,stem:row.id+'_s'+axis})));
-export const table=Array.from({length:8},(_,i)=>shapes(i+1,WALK_PROFILE));
-const ix=table.map(poses=>new Map(poses.map((p,j)=>[gradeKey(p),j])));
 const indexes=new Map(FAMILIES.map(f=>[f.stem,f]));
 const stock=new Map(WALK_STYLES.map(s=>[s.id,s]));
 export function decodeWalk(b){
@@ -31,12 +38,12 @@ export function decodeWalk(b){
  const m=/^(xychannel:walk_[a-z_]+_s[01])_(\d)_(\d+)$/.exec(id);
  if(!m)return;
  const f=indexes.get(m[1]);if(!f)return;
- const layer=+m[2],bucket=+m[3],v=p.getState(POSE),grade=table[layer-1]?.[16*bucket+v];
+ const layer=+m[2],bucket=+m[3],v=p.getState(POSE),grade=valid(layer,1,8)?gradeAt(16*bucket+v):undefined;
  if(!grade||!Number.isInteger(v)||v<0||v>15)return;
  return {id:f.id,axis:f.axis,layer,grade};
 }
 export function walkPermutation({id,layer,axis},grade){
- const n=ix[layer-1]?.get(gradeKey(grade))??0;
+ const code=gradeKey(grade),n=valid(layer,1,8)&&Number.isInteger(code)?code:0;
  if(n===0){
   return {id,states:{[LAYERS]:layer,...(stock.get(id)?.facing?{'minecraft:cardinal_direction':axis?'east':'north'}:{})}};
  }

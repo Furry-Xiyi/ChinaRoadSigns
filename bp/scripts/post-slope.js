@@ -1,3 +1,4 @@
+import {cachedPavement} from './support-cache.js';
 import {asphaltProfile,seatDepth} from './slope-kit/mount.js';
 import {decodeWalk} from './walk-slope/slope-styles.js';
 export const POST='xysign:post', RECESSED_POST='xysign:post_slope_foot';
@@ -6,12 +7,13 @@ export const isPost=id=>id===POST||id===RECESSED_POST;
 // Match the 4.6/16-square physical footing; symmetric for all headings.
 const lo=.5-2.3/16,hi=.5+2.3/16;
 const footprint=[[lo,lo],[lo,hi],[hi,lo],[hi,hi]];
-export function postGround(b){
+function rawPavement(b){
  const w=decodeWalk(b);
  if(!w)return asphaltProfile(b);
  const {dir=0,rise=0,mask=0,span=0,segment=0}=w.grade;
  return {layers:w.layer,direction:dir,steps:rise,span,segment,mask};
 }
+export const postGround=b=>cachedPavement(b,rawPavement);
 export function reseatPost(block,below,changes,resolve){
  const id=block.typeId,p=block.permutation;
  if(!isPost(id)||!below)return false;

@@ -1,5 +1,5 @@
 import "./xiyicity-manual/manual.js";
-import {registerSupports,refreshPlacement} from "./supports.js";
+import {registerSupports,refreshPlacement,isSignalSupport} from "./supports.js";
 import {world,system} from "@minecraft/server";
 import {CustomForm,ObservableString} from "@minecraft/server-ui";
 import {panelDisplay,panelText,panelTile} from "./panel_runtime.js";
@@ -110,9 +110,9 @@ system.beforeEvents.startup.subscribe(({blockComponentRegistry:r})=>{
 });
 world.afterEvents.playerBreakBlock.subscribe(({block,brokenBlockPermutation})=>{
  if(brokenBlockPermutation.type.id===panel)detach(block);
- if(brokenBlockPermutation.type.id.startsWith(ns))refreshPlacement(block);
+ if(brokenBlockPermutation.type.id.startsWith(ns)||isSignalSupport(brokenBlockPermutation.type.id))refreshPlacement(block);
 });
 world.afterEvents.playerPlaceBlock.subscribe(({block})=>{
  if(block.typeId===panel)detach(block);
- if(block.typeId.startsWith(ns))refreshPlacement(block);
+ if(block.typeId.startsWith(ns)||isSignalSupport(block.typeId))refreshPlacement(block);
 });

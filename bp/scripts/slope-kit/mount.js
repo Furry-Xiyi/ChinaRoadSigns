@@ -1,3 +1,4 @@
+import {cachedSample} from '../support-cache.js';
 import {FOLD_MASKS,slopeSurface,surfaceY} from './terrain.js';
 export const MOUNT_TAG='xiyicity:slope_mount';
 export const POINT_TAG='xiyicity:slope_mount_point';
@@ -23,10 +24,11 @@ export function asphaltProfile(block){
 export function sampleSupport(mount,support,decode=asphaltProfile,footprint=[[.5,.5]]){
  if(!isSlopeMount(mount)||!support||!Number.isFinite(support.y))return;
  const profile=decode(support);if(!profile)return;
- const surface=slopeSurface({...profile,y:0});
- const levels=footprint.map(([x,z])=>surfaceY(surface,x,z));
- // Offsets from the block's lower grid face, not the entire world Y.
- return {low:Math.min(...levels)-1,high:Math.max(...levels)-1,point:surfaceY(surface,.5,.5)-1,profile};
+ return cachedSample(profile,footprint,()=>{
+  const surface=slopeSurface({...profile,y:0});
+  const levels=footprint.map(([x,z])=>surfaceY(surface,x,z));
+  return {low:Math.min(...levels)-1,high:Math.max(...levels)-1,point:surfaceY(surface,.5,.5)-1,profile};
+ });
 }
 export function seatDepth(mount,support,decode,footprint){
  // Seat slightly into the uphill side if the quantized height lies between grid steps.

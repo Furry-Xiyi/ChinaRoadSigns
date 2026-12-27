@@ -1,4 +1,4 @@
-pack.name=Xiyi City Building 5: Chinese Road Signs
+pack.name=Xiyi City Building 5: Chinese Road Signs  2026.1227.6 RP
 pack.description=Road signs and variable lane directions
 tile.xysign:speed.name=Speed limit
 tile.xysign:height.name=Height limit
@@ -76,7 +76,7 @@ xysign:panel_tiles=This content needs %s same-facing tiles; only %s are availabl
 xysign:panel_occupied=Another sign row already owns this tile. Edit from an empty tile or the original row start.
 xysign:panel_glyph=This glyph is not in the font: %s
 xiyicity.manual.contents=Contents
-xiyicity.manual.version=Manual version 2026.1224.1
+xiyicity.manual.version=Manual version 2026.1219.0
 xysign:ddui_content=Road name
 xysign:ddui_appearance=Appearance, symbol and arrow
 xysign:ddui_commit=Apply changes
